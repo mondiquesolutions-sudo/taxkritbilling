@@ -1,0 +1,27 @@
+name: taxkrit_business_erp_app
+description: Android Application for TaxKrit Business Admin, Accountant & Sales Team (Invoices, 7 Invoice Themes, GST 1/2/3B, P&L, Balance Sheet, Multi-Unit Inventory & 7 Payment Gateways)
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.2.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  http: ^1.2.0
+  shared_preferences: ^2.2.2
+  url_launcher: ^6.2.5
+  intl: ^0.20.3
+  image_picker: ^1.2.4
+  path_provider: ^2.1.6
+  printing: ^5.13.2
+  local_auth: ^2.3.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true

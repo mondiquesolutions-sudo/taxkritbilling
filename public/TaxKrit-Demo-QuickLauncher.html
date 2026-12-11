@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaxKrit GST ERP — Standalone Live Demo Software (30-Minute Auto-Reset)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        .timer-glow { box-shadow: 0 0 30px rgba(245, 158, 11, 0.4); }
+        .gradient-card { background: linear-gradient(135deg, rgba(30, 41, 59, 0.9) 0%, rgba(15, 23, 42, 0.95) 100%); }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans selection:bg-indigo-500 selection:text-white">
+
+    <!-- Top Demo Ticker -->
+    <div class="bg-gradient-to-r from-amber-600 via-orange-600 to-amber-700 text-white py-2 px-4 text-center text-xs font-bold tracking-wide flex items-center justify-center space-x-2 shadow-lg">
+        <span class="w-2.5 h-2.5 rounded-full bg-yellow-300 animate-ping"></span>
+        <span>DEMO SOFTWARE RUNNER — Auto-Reset Engine: All modified data reverts to clean original state every 30 minutes.</span>
+    </div>
+
+    <div class="max-w-6xl mx-auto px-4 py-8">
+
+        <!-- Top Header & Server Switcher -->
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pb-8 border-b border-slate-800">
+            <div class="flex items-center space-x-3">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center text-white font-black text-2xl shadow-lg shadow-indigo-500/30">
+                    T
+                </div>
+                <div>
+                    <div class="flex items-center space-x-2">
+                        <span class="text-2xl font-black text-white">Tax<span class="text-indigo-400">Krit</span></span>
+                        <span class="px-2 py-0.5 text-[10px] font-black uppercase rounded-md bg-amber-500/20 text-amber-300 border border-amber-500/30">DEMO EDITION</span>
+                    </div>
+                    <p class="text-xs text-slate-400">Enterprise GST ERP, Services & AMC, CRM Pipeline & CA Studio</p>
+                </div>
+            </div>
+
+            <!-- Server Connection URL Selector -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-2.5 flex items-center space-x-2 text-xs">
+                <i class="fa-solid fa-server text-indigo-400 ml-1"></i>
+                <span class="text-slate-400 font-semibold">Target Server:</span>
+                <select id="server-select" class="bg-slate-950 text-white border border-slate-700 rounded-lg px-2.5 py-1 text-xs focus:ring-1 focus:ring-indigo-500 outline-none">
+                    <option value="https://taxkritbilling.info" selected>Live Cloud (taxkritbilling.info)</option>
+                    <option value="http://localhost:8000">Local Offline (http://localhost:8000)</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- 30-Minute Timer Hero Card -->
+        <div class="my-8 gradient-card border border-amber-500/30 rounded-3xl p-6 sm:p-8 timer-glow flex flex-col md:flex-row items-center justify-between gap-6">
+            <div class="flex items-center space-x-4">
+                <div class="w-16 h-16 rounded-2xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-3xl">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                </div>
+                <div>
+                    <div class="flex items-center space-x-2">
+                        <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/30">Auto-Reset Engine</span>
+                        <span class="text-xs text-slate-400">Cycle: 30 Minutes</span>
+                    </div>
+                    <h2 class="text-xl sm:text-2xl font-black text-white mt-1">Automatic Clean Data Reset</h2>
+                    <p class="text-xs sm:text-sm text-slate-400 max-w-xl">
+                        Prospective buyers can create invoices, test GST, and log AMC tickets freely. The system automatically rolls back all changes to pristine sample data every 30 minutes.
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex flex-col items-center sm:items-end gap-3 flex-shrink-0">
+                <div class="text-center sm:text-right">
+                    <span class="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Next Reversion In</span>
+                    <div id="countdown-timer" class="font-mono text-3xl sm:text-4xl font-black text-amber-400 tracking-tight">
+                        30:00
+                    </div>
+                </div>
+                <button onclick="triggerResetNow()" id="btn-reset" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs flex items-center space-x-2 shadow transition">
+                    <i class="fa-solid fa-rotate"></i>
+                    <span>Reset to Original Data Now</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 1-Click Launch Grid -->
+        <h3 class="text-sm font-bold uppercase tracking-wider text-slate-400 mb-4 flex items-center space-x-2">
+            <i class="fa-solid fa-rocket text-indigo-400"></i>
+            <span>Instant 1-Click Demo Launchers (No Login Required)</span>
+        </h3>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
+
+            <!-- Card 1: Business ERP Demo -->
+            <div class="gradient-card border border-indigo-500/30 rounded-3xl p-6 sm:p-7 flex flex-col justify-between hover:border-indigo-500/60 transition group shadow-xl">
+                <div>
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 rounded-xl bg-indigo-500/20 text-indigo-400 flex items-center justify-center text-xl group-hover:scale-110 transition">
+                            <i class="fa-solid fa-briefcase"></i>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+                            BUSINESS OWNER
+                        </span>
+                    </div>
+
+                    <h4 class="text-xl font-bold text-white mb-2">Business GST ERP Suite</h4>
+                    <p class="text-xs text-slate-400 mb-6 leading-relaxed">
+                        Pre-loaded with Dell workstations, HP printers, Reliance Digital B2B party, GST tax invoices, Services Master (SAC 9987), AMC contracts, and CRM sales leads.
+                    </p>
+
+                    <div class="grid grid-cols-2 gap-2 text-[11px] text-slate-300 mb-6">
+                        <div class="bg-slate-900/80 p-2.5 rounded-xl border border-slate-800">
+                            <div class="text-indigo-400 font-bold mb-0.5">Billing & Invoicing</div>
+                            <span>7 Themes + Thermal Print</span>
+                        </div>
+                        <div class="bg-slate-900/80 p-2.5 rounded-xl border border-slate-800">
+                            <div class="text-indigo-400 font-bold mb-0.5">Services & AMC</div>
+                            <span>Visit Tracking & Expiry</span>
+                        </div>
+                        <div class="bg-slate-900/80 p-2.5 rounded-xl border border-slate-800">
+                            <div class="text-indigo-400 font-bold mb-0.5">CRM Pipeline</div>
+                            <span>7-Stage Lead Kanban</span>
+                        </div>
+                        <div class="bg-slate-900/80 p-2.5 rounded-xl border border-slate-800">
+                            <div class="text-indigo-400 font-bold mb-0.5">GST Reports</div>
+                            <span>GSTR 1, 2, 3B & Balance Sheet</span>
+                        </div>
+                    </div>
+                </div>
+
+                <button onclick="launchDemo('business')" class="w-full py-3 px-5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm flex items-center justify-center space-x-2 shadow-lg shadow-indigo-600/30 transition">
+                    <span>Launch Business ERP Demo</span>
+                    <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                </button>
+            </div>
+
+            <!-- Card 2: CA Studio Demo -->
+            <div class="gradient-card border border-teal-500/30 rounded-3xl p-6 sm:p-7 flex flex-col justify-between hover:border-teal-500/60 transition group shadow-xl">
+                <div>
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 rounded-xl bg-teal-500/20 text-teal-400 flex items-center justify-center text-xl group-hover:scale-110 transition">
+                            <i class="fa-solid fa-user-tie"></i>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-teal-500/20 text-teal-300 border border-teal-500/30">
+                            CA PRACTICE PRO
+                        </span>
+                    </div>
+
+                    <h4 class="text-xl font-bold text-white mb-2">CA & Auditor Practice Studio</h4>
+                    <p class="text-xs text-slate-400 mb-6 leading-relaxed">
+                        Pre-loaded with sample client vault, AI tax invoice audit with ITC verification, and automated 7-year CMA Working Capital Bank Report (Form II-V & MPBF).
+                    </p>
+
+                    <div class="grid grid-cols-2 gap-2 text-[11px] text-slate-300 mb-6">
+                        <div class="bg-slate-900/80 p-2.5 rounded-xl border border-slate-800">
+                            <div class="text-teal-400 font-bold mb-0.5">Client Audit Vault</div>
+                            <span>Filing Compliance Tracker</span>
+                        </div>
+                        <div class="bg-slate-900/80 p-2.5 rounded-xl border border-slate-800">
+                            <div class="text-teal-400 font-bold mb-0.5">AI Doc Analyser</div>
+                            <span>OCR, Math & Tax Audit</span>
+                        </div>
+                        <div class="bg-slate-900/80 p-2.5 rounded-xl border border-slate-800">
+                            <div class="text-teal-400 font-bold mb-0.5">Bank CMA Reports</div>
+                            <span>MPBF & Ratio Projections</span>
+                        </div>
+                        <div class="bg-slate-900/80 p-2.5 rounded-xl border border-slate-800">
+                            <div class="text-teal-400 font-bold mb-0.5">UDIN & Billing</div>
+                            <span>ICAI Registry & Fee Notes</span>
+                        </div>
+                    </div>
+                </div>
+
+                <button onclick="launchDemo('ca')" class="w-full py-3 px-5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-sm flex items-center justify-center space-x-2 shadow-lg shadow-teal-600/30 transition">
+                    <span>Launch CA Studio Demo</span>
+                    <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                </button>
+            </div>
+
+        </div>
+
+        <!-- Pre-Loaded Sample Data Breakdown -->
+        <div class="bg-slate-900/50 border border-slate-800 rounded-3xl p-6 sm:p-8">
+            <h4 class="text-sm font-bold uppercase tracking-wider text-white mb-4 flex items-center space-x-2">
+                <i class="fa-solid fa-database text-amber-400"></i>
+                <span>Pre-Populated Demo Dataset (Recreated Every 30 Minutes)</span>
+            </h4>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
+                <div class="bg-slate-950 p-4 rounded-2xl border border-slate-800/80">
+                    <div class="text-slate-400">Demo Entity</div>
+                    <div class="font-bold text-white text-sm mt-0.5">TaxKrit Demo Ltd</div>
+                    <div class="text-[10px] text-indigo-400 font-mono mt-1">GSTIN: 27AABCT1332L1Z1</div>
+                </div>
+
+                <div class="bg-slate-950 p-4 rounded-2xl border border-slate-800/80">
+                    <div class="text-slate-400">Master Parties</div>
+                    <div class="font-bold text-white text-sm mt-0.5">4 Sample Parties</div>
+                    <div class="text-[10px] text-slate-400 mt-1">Reliance Retail, Tata Advanced</div>
+                </div>
+
+                <div class="bg-slate-950 p-4 rounded-2xl border border-slate-800/80">
+                    <div class="text-slate-400">Products & AMC</div>
+                    <div class="font-bold text-white text-sm mt-0.5">4 Products + 2 AMCs</div>
+                    <div class="text-[10px] text-slate-400 mt-1">Hardware, Printers & Cloud AMC</div>
+                </div>
+
+                <div class="bg-slate-950 p-4 rounded-2xl border border-slate-800/80">
+                    <div class="text-slate-400">CRM & CA Data</div>
+                    <div class="font-bold text-white text-sm mt-0.5">4 Leads + CMA Report</div>
+                    <div class="text-[10px] text-slate-400 mt-1">₹16.5L Pipeline + MPBF Report</div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Script to handle dynamic countdown and 1-click launch -->
+    <script>
+        let secondsLeft = 1800; // 30 minutes
+        const timerElem = document.getElementById('countdown-timer');
+
+        function tick() {
+            if (secondsLeft <= 0) {
+                timerElem.innerText = "00:00";
+                secondsLeft = 1800;
+                showNotification("30-Minute Cycle Complete! Data reset triggered.");
+                return;
+            }
+
+            const m = Math.floor(secondsLeft / 60);
+            const s = secondsLeft % 60;
+            timerElem.innerText = `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+            secondsLeft--;
+        }
+
+        setInterval(tick, 1000);
+
+        function getBaseUrl() {
+            return document.getElementById('server-select').value;
+        }
+
+        function launchDemo(role) {
+            const baseUrl = getBaseUrl();
+            const targetUrl = `${baseUrl}/demo/login?role=${role}`;
+            window.open(targetUrl, '_blank');
+        }
+
+        function triggerResetNow() {
+            const baseUrl = getBaseUrl();
+            const btn = document.getElementById('btn-reset');
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>Resetting...</span>`;
+            btn.disabled = true;
+
+            fetch(`${baseUrl}/demo/reset`, { method: 'POST', headers: { 'Accept': 'application/json' } })
+                .then(r => r.json())
+                .then(data => {
+                    secondsLeft = 1800;
+                    alert("Demo Data Reset Successful! All records reverted to original clean state.");
+                })
+                .catch(() => {
+                    // Fallback to direct redirect
+                    window.location.href = `${baseUrl}/demo/reset`;
+                })
+                .finally(() => {
+                    btn.innerHTML = `<i class="fa-solid fa-rotate"></i> <span>Reset to Original Data Now</span>`;
+                    btn.disabled = false;
+                });
+        }
+    </script>
+</body>
+</html>

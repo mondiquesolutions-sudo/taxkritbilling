@@ -1,0 +1,44 @@
+# Laravel / PHP
+/vendor/
+/node_modules/
+/public/hot
+/public/storage
+/storage/*.key
+/storage/logs/
+/storage/framework/cache/
+/storage/framework/sessions/
+/storage/framework/testing/
+/storage/framework/views/
+.env
+.env.backup
+.env.production
+.phpunit.result.cache
+Homestead.json
+Homestead.yaml
+auth.json
+
+# Databases & Logs
+*.log
+*.sqlite
+*.sqlite3
+
+# Flutter / Android / Gradle Build Caches
+**/build/
+**/.dart_tool/
+**/.flutter-plugins
+**/.flutter-plugins-dependencies
+**/.packages
+**/.gradle/
+**/android/.gradle/
+**/android/local.properties
+**/windows/flutter/ephemeral/
+
+# Electron / Desktop Build Caches
+windows-installer/dist/
+windows-installer/node_modules/
+
+# IDE & OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

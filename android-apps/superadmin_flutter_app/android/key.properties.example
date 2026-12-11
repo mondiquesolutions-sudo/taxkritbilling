@@ -1,0 +1,8 @@
+# Production Release Keystore Configuration
+# Copy this file to key.properties and replace with your actual keystore credentials
+# IMPORTANT: Never commit key.properties or .jks files to public git repositories!
+
+storePassword=YourStrongKeystorePassword123!
+keyPassword=YourStrongKeyPassword123!
+keyAlias=taxkrit_release_key
+storeFile=upload-keystore.jks

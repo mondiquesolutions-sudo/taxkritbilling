@@ -1,0 +1,50 @@
+{
+    "name": "enterprise/gst-erp-billing",
+    "type": "project",
+    "description": "Multi-Tenant License-Based Invoice, GST, Accounting, Inventory, Client & Vendor Management ERP (Web + Android API)",
+    "keywords": ["laravel", "erp", "gst", "invoicing", "accounting", "inventory", "saas", "multi-tenant"],
+    "license": "MIT",
+    "require": {
+        "php": "^8.2",
+        "laravel/framework": "^11.0",
+        "laravel/sanctum": "^4.0",
+        "laravel/tinker": "^2.9",
+        "barryvdh/laravel-dompdf": "^2.2",
+        "razorpay/razorpay": "^2.9",
+        "cashfree/cashfree-pg": "^4.0"
+    },
+    "require-dev": {
+        "fakerphp/faker": "^1.23",
+        "laravel/pint": "^1.13",
+        "nunomaduro/collision": "^8.1",
+        "phpunit/phpunit": "^11.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "app/",
+            "Database\\Factories\\": "database/factories/",
+            "Database\\Seeders\\": "database/seeders/"
+        }
+    },
+    "scripts": {
+        "post-root-package-install": [
+            "@php -r \"file_exists('.env') || copy('.env.example', '.env');\""
+        ],
+        "post-create-project-cmd": [
+            "@php artisan key:generate --ansi"
+        ]
+    },
+    "config": {
+        "optimize-autoloader": true,
+        "preferred-install": "dist",
+        "sort-packages": true,
+        "audit": {
+            "block": false
+        },
+        "allow-plugins": {
+            "php-http/discovery": false
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}
