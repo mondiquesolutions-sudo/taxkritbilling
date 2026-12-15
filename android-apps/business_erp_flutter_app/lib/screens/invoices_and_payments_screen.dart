@@ -818,8 +818,16 @@ onPressed: () => _handleDirectPdfAction(context, inv),
     );
 
     Map<String, dynamic> detailRes;
+    List<dynamic> availableProducts = [];
+    List<dynamic> availableUnits = [];
     try {
-      detailRes = await ErpMobileApiService.getInvoice(invId);
+      final results = await Future.wait([
+        ErpMobileApiService.getInvoice(invId),
+        ErpMobileApiService.getInventory().catchError((_) => <String, dynamic>{}),
+      ]);
+      detailRes = results[0];
+      availableProducts = (results[1]['products'] as List?) ?? [];
+      availableUnits = (results[1]['units'] as List?) ?? [];
     } catch (e) {
       if (mounted) Navigator.pop(context);
       if (mounted) {
@@ -864,11 +872,15 @@ onPressed: () => _handleDirectPdfAction(context, inv),
     final notesCtrl = TextEditingController(text: fullInv['notes']?.toString() ?? '');
     final termsCtrl = TextEditingController(text: fullInv['terms_and_conditions']?.toString() ?? '');
 
+    final invCurrCode = (fullInv['currency_code'] ?? 'INR').toString().toUpperCase();
+    final invExRate = double.tryParse('${fullInv['exchange_rate'] ?? 1}') ?? 1.0;
+    final bool hasServiceItems = rawItems.any((r) => (r['item_type'] ?? '').toString().toLowerCase() == 'service');
+
     final List<Map<String, dynamic>> editableItems = rawItems.map((raw) {
       final m = Map<String, dynamic>.from(raw as Map);
       return {
         'product_id': m['product_id'],
-        'unit_id': m['unit_id'] ?? 1,
+        'unit_id': m['unit_id'] ?? (availableUnits.isNotEmpty ? availableUnits.first['id'] : 1),
         'item_type': m['item_type'] ?? 'product',
         'hsn_sac_code': m['hsn_sac_code']?.toString() ?? '',
         'nameCtrl': TextEditingController(text: m['name']?.toString() ?? ''),
@@ -878,6 +890,7 @@ onPressed: () => _handleDirectPdfAction(context, inv),
       };
     }).toList();
 
+    int? activeSuggestIdx;
     bool isSaving = false;
 
     await showModalBottomSheet(
@@ -950,10 +963,85 @@ onPressed: () => _handleDirectPdfAction(context, inv),
                   ),
                 ),
                 const SizedBox(height: 14),
-                const Text('Line Items', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Text('Line Items', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                    Wrap(
+                      spacing: 6,
+                      children: [
+                        if (!hasServiceItems)
+                          OutlinedButton.icon(
+                            style: OutlinedButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                              visualDensity: VisualDensity.compact,
+                            ),
+                            onPressed: () {
+                              setModalState(() {
+                                editableItems.add({
+                                  'product_id': null,
+                                  'unit_id': availableUnits.isNotEmpty ? availableUnits.first['id'] : 1,
+                                  'item_type': 'product',
+                                  'hsn_sac_code': '',
+                                  'nameCtrl': TextEditingController(),
+                                  'qtyCtrl': TextEditingController(text: '1'),
+                                  'priceCtrl': TextEditingController(text: '0'),
+                                  'gstCtrl': TextEditingController(text: '18'),
+                                });
+                                activeSuggestIdx = editableItems.length - 1;
+                              });
+                            },
+                            icon: const Icon(Icons.add_box_outlined, size: 16),
+                            label: const Text('+ Add Product', style: TextStyle(fontSize: 12)),
+                          ),
+                        if (hasServiceItems)
+                          OutlinedButton.icon(
+                            style: OutlinedButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                              visualDensity: VisualDensity.compact,
+                            ),
+                            onPressed: () {
+                              setModalState(() {
+                                editableItems.add({
+                                  'product_id': null,
+                                  'unit_id': availableUnits.isNotEmpty ? availableUnits.first['id'] : 1,
+                                  'item_type': 'service',
+                                  'hsn_sac_code': '998519',
+                                  'nameCtrl': TextEditingController(),
+                                  'qtyCtrl': TextEditingController(text: '1'),
+                                  'priceCtrl': TextEditingController(text: '0'),
+                                  'gstCtrl': TextEditingController(text: '18'),
+                                });
+                                activeSuggestIdx = editableItems.length - 1;
+                              });
+                            },
+                            icon: const Icon(Icons.engineering_outlined, size: 16),
+                            label: const Text('+ Add Service', style: TextStyle(fontSize: 12)),
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
                 const SizedBox(height: 8),
                 ...List.generate(editableItems.length, (idx) {
                   final item = editableItems[idx];
+                  final rowType = (item['item_type'] ?? 'product').toString().toLowerCase();
+                  final query = (item['nameCtrl'] as TextEditingController).text.trim().toLowerCase();
+                  final matchingProds = availableProducts.where((p) {
+                    final pType = (p['item_type'] ?? 'product').toString().toLowerCase();
+                    if (rowType == 'service' && pType != 'service') return false;
+                    if (rowType != 'service' && pType == 'service') return false;
+                    if (query.isEmpty) return true;
+                    final pName = (p['name'] ?? '').toString().toLowerCase();
+                    final pHsn = (p['hsn_sac_code'] ?? '').toString().toLowerCase();
+                    return pName.contains(query) || pHsn.contains(query);
+                  }).take(6).toList();
+
+                  const svcUnits = {'DAY', 'DAYS', 'MAN-DAY', 'HRS', 'HR', 'MON', 'MONTH', 'PAGE', 'BOOK'};
+                  final rowUnits = rowType == 'service'
+                      ? availableUnits
+                      : availableUnits.where((u) => !svcUnits.contains((u['short_name'] ?? '').toString().toUpperCase().trim())).toList();
+
                   return Container(
                     margin: const EdgeInsets.only(bottom: 10),
                     padding: const EdgeInsets.all(10),
@@ -965,14 +1053,98 @@ onPressed: () => _handleDirectPdfAction(context, inv),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        Row(
+                          children: [
+                            Text(
+                              '${rowType == 'service' ? 'Service' : 'Product'} #${idx + 1}',
+                              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+                            ),
+                            const Spacer(),
+                            if (editableItems.length > 1)
+                              IconButton(
+                                icon: const Icon(Icons.delete_outline, color: Colors.redAccent, size: 18),
+                                padding: EdgeInsets.zero,
+                                constraints: const BoxConstraints(),
+                                onPressed: () => setModalState(() {
+                                  editableItems.removeAt(idx);
+                                  activeSuggestIdx = null;
+                                }),
+                              ),
+                          ],
+                        ),
+                        const SizedBox(height: 6),
                         TextField(
                           controller: item['nameCtrl'] as TextEditingController,
+                          onTap: () => setModalState(() => activeSuggestIdx = idx),
+                          onChanged: (_) => setModalState(() {
+                            item['product_id'] = null;
+                            activeSuggestIdx = idx;
+                          }),
                           decoration: InputDecoration(
-                            labelText: 'Item ${idx + 1} Name *',
+                            labelText: rowType == 'service' ? 'Service (SAC) Name *' : 'Product Name *',
                             border: const OutlineInputBorder(),
                             isDense: true,
+                            suffixIcon: IconButton(
+                              icon: Icon(activeSuggestIdx == idx ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down, size: 18),
+                              onPressed: () => setModalState(() {
+                                activeSuggestIdx = activeSuggestIdx == idx ? null : idx;
+                              }),
+                            ),
                           ),
                         ),
+                        if (activeSuggestIdx == idx && matchingProds.isNotEmpty)
+                          Container(
+                            margin: const EdgeInsets.only(top: 4),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(color: const Color(0xFFCBD5E1)),
+                            ),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: matchingProds.map((prod) {
+                                final rawInr = double.tryParse('${prod['sales_price'] ?? prod['selling_price'] ?? 0}') ?? 0.0;
+                                final convPrice = (invCurrCode != 'INR' && invExRate > 0)
+                                    ? double.parse((rawInr / invExRate).toStringAsFixed(2))
+                                    : rawInr;
+                                return ListTile(
+                                  dense: true,
+                                  visualDensity: VisualDensity.compact,
+                                  title: Text('${prod['name'] ?? ''}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                                  subtitle: Text('$invCurrCode ${convPrice.toStringAsFixed(2)} • GST ${prod['gst_rate'] ?? 18}%', style: const TextStyle(fontSize: 11)),
+                                  onTap: () {
+                                    setModalState(() {
+                                      item['product_id'] = prod['id'];
+                                      item['unit_id'] = prod['primary_unit_id'] ?? prod['unit_id'] ?? item['unit_id'];
+                                      item['hsn_sac_code'] = prod['hsn_sac_code']?.toString() ?? '';
+                                      item['item_type'] = prod['item_type'] ?? rowType;
+                                      (item['nameCtrl'] as TextEditingController).text = '${prod['name'] ?? ''}';
+                                      (item['priceCtrl'] as TextEditingController).text = convPrice.toStringAsFixed(2);
+                                      (item['gstCtrl'] as TextEditingController).text = '${prod['gst_rate'] ?? 18}';
+                                      activeSuggestIdx = null;
+                                    });
+                                  },
+                                );
+                              }).toList(),
+                            ),
+                          ),
+                        if (rowUnits.isNotEmpty) ...[
+                          const SizedBox(height: 8),
+                          DropdownButtonFormField<int?>(
+                            value: rowUnits.any((u) => u['id'] == item['unit_id']) ? item['unit_id'] as int? : null,
+                            isExpanded: true,
+                            decoration: const InputDecoration(
+                              labelText: 'Unit',
+                              border: OutlineInputBorder(),
+                              isDense: true,
+                            ),
+                            items: rowUnits.map((u) => DropdownMenuItem<int?>(
+                              value: u['id'] as int?,
+                              child: Text('${u['short_name']} (${u['name']})', style: const TextStyle(fontSize: 12)),
+                            )).toList(),
+                            onChanged: (val) => setModalState(() => item['unit_id'] = val),
+                          ),
+                        ],
                         const SizedBox(height: 8),
                         Row(
                           children: [
@@ -992,9 +1164,9 @@ onPressed: () => _handleDirectPdfAction(context, inv),
                               child: TextField(
                                 controller: item['priceCtrl'] as TextEditingController,
                                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                                decoration: const InputDecoration(
-                                  labelText: 'Rate (₹) *',
-                                  border: OutlineInputBorder(),
+                                decoration: InputDecoration(
+                                  labelText: 'Rate ($invCurrCode) *',
+                                  border: const OutlineInputBorder(),
                                   isDense: true,
                                 ),
                               ),
