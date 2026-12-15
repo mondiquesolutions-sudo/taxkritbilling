@@ -878,12 +878,13 @@ onPressed: () => _handleDirectPdfAction(context, inv),
 
     final List<Map<String, dynamic>> editableItems = rawItems.map((raw) {
       final m = Map<String, dynamic>.from(raw as Map);
+      final resolvedName = (m['item_name'] ?? m['name'] ?? m['product']?['name'] ?? m['description'] ?? '').toString();
       return {
         'product_id': m['product_id'],
         'unit_id': m['unit_id'] ?? (availableUnits.isNotEmpty ? availableUnits.first['id'] : 1),
-        'item_type': m['item_type'] ?? 'product',
+        'item_type': m['item_type'] ?? m['product']?['item_type'] ?? 'product',
         'hsn_sac_code': m['hsn_sac_code']?.toString() ?? '',
-        'nameCtrl': TextEditingController(text: m['name']?.toString() ?? ''),
+        'nameCtrl': TextEditingController(text: resolvedName),
         'qtyCtrl': TextEditingController(text: m['quantity']?.toString() ?? '1'),
         'priceCtrl': TextEditingController(text: m['unit_price']?.toString() ?? '0'),
         'gstCtrl': TextEditingController(text: m['gst_rate']?.toString() ?? '18'),
@@ -891,6 +892,7 @@ onPressed: () => _handleDirectPdfAction(context, inv),
     }).toList();
 
     int? activeSuggestIdx;
+    bool filterSuggestByText = false;
     bool isSaving = false;
 
     await showModalBottomSheet(
@@ -1031,11 +1033,11 @@ onPressed: () => _handleDirectPdfAction(context, inv),
                     final pType = (p['item_type'] ?? 'product').toString().toLowerCase();
                     if (rowType == 'service' && pType != 'service') return false;
                     if (rowType != 'service' && pType == 'service') return false;
-                    if (query.isEmpty) return true;
+                    if (!filterSuggestByText || query.isEmpty) return true;
                     final pName = (p['name'] ?? '').toString().toLowerCase();
                     final pHsn = (p['hsn_sac_code'] ?? '').toString().toLowerCase();
                     return pName.contains(query) || pHsn.contains(query);
-                  }).take(6).toList();
+                  }).take(8).toList();
 
                   const svcUnits = {'DAY', 'DAYS', 'MAN-DAY', 'HRS', 'HR', 'MON', 'MONTH', 'PAGE', 'BOOK'};
                   final rowUnits = rowType == 'service'
@@ -1075,10 +1077,14 @@ onPressed: () => _handleDirectPdfAction(context, inv),
                         const SizedBox(height: 6),
                         TextField(
                           controller: item['nameCtrl'] as TextEditingController,
-                          onTap: () => setModalState(() => activeSuggestIdx = idx),
+                          onTap: () => setModalState(() {
+                            activeSuggestIdx = idx;
+                            filterSuggestByText = false;
+                          }),
                           onChanged: (_) => setModalState(() {
                             item['product_id'] = null;
                             activeSuggestIdx = idx;
+                            filterSuggestByText = true;
                           }),
                           decoration: InputDecoration(
                             labelText: rowType == 'service' ? 'Service (SAC) Name *' : 'Product Name *',
@@ -1087,6 +1093,7 @@ onPressed: () => _handleDirectPdfAction(context, inv),
                             suffixIcon: IconButton(
                               icon: Icon(activeSuggestIdx == idx ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down, size: 18),
                               onPressed: () => setModalState(() {
+                                filterSuggestByText = false;
                                 activeSuggestIdx = activeSuggestIdx == idx ? null : idx;
                               }),
                             ),
@@ -1254,6 +1261,7 @@ onPressed: () => _handleDirectPdfAction(context, inv),
                                 'item_type': item['item_type'] ?? 'product',
                                 'hsn_sac_code': item['hsn_sac_code'] ?? '',
                                 'name': name,
+                                'item_name': name,
                                 'quantity': qty,
                                 'unit_price': price,
                                 'gst_rate': gst,
