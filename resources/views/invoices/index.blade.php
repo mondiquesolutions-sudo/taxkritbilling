@@ -264,7 +264,12 @@
     <div class="flex flex-wrap items-center justify-between gap-4">
         <div class="flex flex-wrap gap-2">
             @foreach($docTabs as $tKey => $tMeta)
-                <a href="{{ route('invoices.index', ['type' => $tKey]) }}"
+                @php
+                    $tabParams = (request('mode') === 'service' && in_array($tKey, ['sales_invoice', 'proforma_invoice', 'quotation']))
+                        ? ['type' => $tKey, 'mode' => 'service']
+                        : ['type' => $tKey];
+                @endphp
+                <a href="{{ route('invoices.index', $tabParams) }}"
                    class="px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 border transition
                    {{ $docType === $tKey ? 'bg-slate-900 text-white border-slate-900 shadow-sm' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50' }}">
                     <i class="fa-solid {{ $tMeta['icon'] }}"></i>
@@ -283,7 +288,7 @@
             </button>
             @if(request('mode') === 'service')
             <button @click="openServicesModal()" class="px-4 py-2.5 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-xl shadow-sm">
-                <i class="fa-solid fa-helmet-safety mr-1.5"></i> Create Services Invoice (SAC)
+                <i class="fa-solid fa-helmet-safety mr-1.5"></i> Create Service {{ $docTabs[$docType]['label'] ?? 'Invoice' }} (SAC)
             </button>
             @endif
         </div>

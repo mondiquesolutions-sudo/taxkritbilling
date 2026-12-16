@@ -1362,7 +1362,7 @@ class CreateInvoiceSheetState extends State<CreateInvoiceSheet> {
   String _currencyCode = 'INR';
   double _prevExchangeRate = 1.0;
 
-  bool get _isServiceMode => widget.docType == 'service_invoice';
+  bool get _isServiceMode => widget.docType == 'service_invoice' || widget.docType == 'service_proforma' || widget.docType == 'service_quotation';
   String get _currSymbol => (_supportedCurrencies[_currencyCode]?['symbol'] as String?) ?? '$_currencyCode ';
 
   static const Map<String, String> _gstStates = {
@@ -1659,7 +1659,11 @@ class CreateInvoiceSheetState extends State<CreateInvoiceSheet> {
       }).toList();
 
       final payload = {
-        'document_type': _isServiceMode ? 'sales_invoice' : widget.docType,
+        'document_type': widget.docType == 'service_invoice'
+            ? 'sales_invoice'
+            : (widget.docType == 'service_proforma'
+                ? 'proforma_invoice'
+                : (widget.docType == 'service_quotation' ? 'quotation' : widget.docType)),
         'currency_code': _currencyCode,
         'exchange_rate': double.tryParse(_exchangeRateCtrl.text.trim()) ?? 1.0,
         if (_selectedPartyId != null) 'party_id': _selectedPartyId,

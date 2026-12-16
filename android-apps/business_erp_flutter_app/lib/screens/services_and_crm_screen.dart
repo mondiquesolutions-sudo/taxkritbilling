@@ -48,9 +48,15 @@ class _ServicesAndCrmScreenState extends State<ServicesAndCrmScreen> with Single
     });
 
     try {
-      final srvRes = await ErpMobileApiService.getServicesAndAmc();
-      final crmRes = await ErpMobileApiService.getCrmData();
-      final invRes = await ErpMobileApiService.getInvoices('sales_invoice');
+      final results = await Future.wait([
+        ErpMobileApiService.getServicesAndAmc(),
+        ErpMobileApiService.getCrmData(),
+        ErpMobileApiService.getInvoices('sales_invoice'),
+        ErpMobileApiService.getInvoices('proforma_invoice'),
+        ErpMobileApiService.getInvoices('quotation'),
+      ]);
+      final srvRes = results[0];
+      final crmRes = results[1];
 
       if (mounted) {
         setState(() {
@@ -61,8 +67,12 @@ class _ServicesAndCrmScreenState extends State<ServicesAndCrmScreen> with Single
             _parties = srvRes['parties'] ?? [];
             _amcMetrics = srvRes['metrics'] ?? {};
           }
-          final allSales = List<dynamic>.from(invRes['invoices'] ?? []);
-          _serviceInvoices = allSales.where((inv) {
+          final combined = [
+            ...List<dynamic>.from(results[2]['invoices'] ?? []),
+            ...List<dynamic>.from(results[3]['invoices'] ?? []),
+            ...List<dynamic>.from(results[4]['invoices'] ?? []),
+          ];
+          _serviceInvoices = combined.where((inv) {
             final items = (inv['items'] as List?) ?? [];
             return items.any((it) => (it['item_type'] ?? '').toString().toLowerCase() == 'service');
           }).toList();
@@ -145,14 +155,14 @@ class _ServicesAndCrmScreenState extends State<ServicesAndCrmScreen> with Single
     );
   }
 
-  void _openCreateServiceInvoice() {
+  void _openCreateServiceInvoice([String docType = 'service_invoice', String docTitle = 'Service Invoice (SAC)']) {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (ctx) => CreateInvoiceSheet(
-        docType: 'service_invoice',
-        docTitle: 'Service Invoice (SAC)',
+        docType: docType,
+        docTitle: docTitle,
         onCreated: _loadAllData,
       ),
     );
@@ -163,14 +173,29 @@ class _ServicesAndCrmScreenState extends State<ServicesAndCrmScreen> with Single
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(12, 12, 12, 6),
-          child: SizedBox(
-            width: double.infinity,
-            child: FilledButton.icon(
-              style: FilledButton.styleFrom(backgroundColor: const Color(0xFFD97706)),
-              onPressed: _openCreateServiceInvoice,
-              icon: const Icon(Icons.add_circle_outline),
-              label: const Text('Create Service Invoice (SAC)', style: TextStyle(fontWeight: FontWeight.bold)),
-            ),
+          child: Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              FilledButton.icon(
+                style: FilledButton.styleFrom(backgroundColor: const Color(0xFFD97706)),
+                onPressed: () => _openCreateServiceInvoice('service_invoice', 'Service Invoice (SAC)'),
+                icon: const Icon(Icons.add_circle_outline, size: 17),
+                label: const Text('Service Invoice', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+              ),
+              FilledButton.icon(
+                style: FilledButton.styleFrom(backgroundColor: const Color(0xFF7C3AED)),
+                onPressed: () => _openCreateServiceInvoice('service_proforma', 'Service Proforma (SAC)'),
+                icon: const Icon(Icons.description_outlined, size: 17),
+                label: const Text('Proforma', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+              ),
+              FilledButton.icon(
+                style: FilledButton.styleFrom(backgroundColor: const Color(0xFF0284C7)),
+                onPressed: () => _openCreateServiceInvoice('service_quotation', 'Service Quotation (SAC)'),
+                icon: const Icon(Icons.request_quote_outlined, size: 17),
+                label: const Text('Quotation', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+              ),
+            ],
           ),
         ),
         Expanded(
