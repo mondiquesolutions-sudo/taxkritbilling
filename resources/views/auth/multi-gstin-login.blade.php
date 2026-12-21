@@ -80,51 +80,29 @@
                     </div>
                 </div>
 
+                @php
+                    $aboutPolicies = \App\Http\Controllers\SuperAdmin\SuperAdminLicenseController::getLegalPolicies();
+                    $aboutEmail = $aboutPolicies['about_email'] ?? 'admin@miondique.in';
+                    $aboutPhone = $aboutPolicies['about_phone'] ?? '9425178303';
+                @endphp
                 <div class="space-y-3.5 pt-2">
-                    <div class="p-3.5 rounded-2xl bg-indigo-950/40 border border-indigo-800/40">
-                        <div class="flex items-start gap-3">
-                            <div class="w-8 h-8 rounded-lg bg-indigo-600/20 text-indigo-400 flex items-center justify-center shrink-0 mt-0.5">
-                                <i class="fa-solid fa-file-invoice text-sm"></i>
-                            </div>
-                            <div>
-                                <div class="text-xs font-bold text-white">GST Invoicing & E-Way Bills</div>
-                                <div class="text-[11px] text-slate-400 mt-0.5">7 professional templates with instant PDF & Excel downloads.</div>
-                            </div>
+                    <div class="p-4 rounded-2xl bg-indigo-950/40 border border-indigo-800/40 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold uppercase tracking-wider text-indigo-300">About Us</span>
+                            <a href="{{ route('about.us') }}" target="_blank" class="text-[11px] font-semibold text-emerald-400 hover:underline">View Page &rarr;</a>
                         </div>
-                    </div>
-
-                    <div class="p-3.5 rounded-2xl bg-indigo-950/40 border border-indigo-800/40">
-                        <div class="flex items-start gap-3">
-                            <div class="w-8 h-8 rounded-lg bg-emerald-600/20 text-emerald-400 flex items-center justify-center shrink-0 mt-0.5">
-                                <i class="fa-solid fa-chart-pie text-sm"></i>
+                        <div class="text-sm font-bold text-white">Mondique Solutions (OPC) Private Limited</div>
+                        <p class="text-[11px] leading-relaxed text-slate-300">
+                            {{ \Illuminate\Support\Str::limit(strip_tags($aboutPolicies['about'] ?? 'TaxKrit GST ERP — GST billing, accounting, inventory, service & AMC management, and online payments.'), 220) }}
+                        </p>
+                        <div class="pt-2 border-t border-indigo-800/40 space-y-1.5 text-[11px]">
+                            <div class="flex items-center gap-2 text-slate-300">
+                                <i class="fa-solid fa-envelope text-indigo-400 w-4"></i>
+                                <a href="mailto:{{ $aboutEmail }}" class="hover:text-white hover:underline">{{ $aboutEmail }}</a>
                             </div>
-                            <div>
-                                <div class="text-xs font-bold text-white">Automated Tax Returns</div>
-                                <div class="text-[11px] text-slate-400 mt-0.5">1-click GSTR-1, GSTR-3B & financial P&L statement generation.</div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="p-3.5 rounded-2xl bg-indigo-950/40 border border-indigo-800/40">
-                        <div class="flex items-start gap-3">
-                            <div class="w-8 h-8 rounded-lg bg-amber-600/20 text-amber-400 flex items-center justify-center shrink-0 mt-0.5">
-                                <i class="fa-solid fa-qrcode text-sm"></i>
-                            </div>
-                            <div>
-                                <div class="text-xs font-bold text-white">7 Indian Payment Gateways</div>
-                                <div class="text-[11px] text-slate-400 mt-0.5">Dynamic UPI QR codes, Razorpay, PhonePe & NEFT/RTGS receipts.</div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="p-3.5 rounded-2xl bg-indigo-950/40 border border-indigo-800/40">
-                        <div class="flex items-start gap-3">
-                            <div class="w-8 h-8 rounded-lg bg-cyan-600/20 text-cyan-400 flex items-center justify-center shrink-0 mt-0.5">
-                                <i class="fa-solid fa-boxes-stacked text-sm"></i>
-                            </div>
-                            <div>
-                                <div class="text-xs font-bold text-white">Inventory & Multi-Branch</div>
-                                <div class="text-[11px] text-slate-400 mt-0.5">Switch branches, track HSN/SAC codes & real-time stock margins.</div>
+                            <div class="flex items-center gap-2 text-slate-300">
+                                <i class="fa-solid fa-phone text-emerald-400 w-4"></i>
+                                <a href="tel:+91{{ preg_replace('/\D+/', '', $aboutPhone) }}" class="hover:text-white hover:underline">{{ $aboutPhone }}</a>
                             </div>
                         </div>
                     </div>
