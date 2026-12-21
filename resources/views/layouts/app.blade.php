@@ -255,6 +255,7 @@
                     <span class="text-slate-200">Windows Software</span>
                 </a>
                 <div class="pt-4 mt-4 border-t border-slate-800 px-3 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-slate-400">
+                    <a href="{{ route('about.us') }}" target="_blank" class="hover:text-white">About Us</a>
                     <a href="{{ route('contact.us') }}" target="_blank" class="hover:text-white">Contact Us</a>
                     <a href="{{ route('policy.refund') }}" target="_blank" class="hover:text-white">Refund Policy</a>
                     <a href="{{ route('policy.privacy') }}" target="_blank" class="hover:text-white">Privacy Policy</a>

@@ -260,6 +260,8 @@
                 </div>
 
                 <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[11px] text-slate-500">
+                    <a href="{{ route('about.us') }}" target="_blank" class="hover:text-indigo-600 hover:underline font-medium">About Us</a>
+                    <span class="text-slate-300">&bull;</span>
                     <a href="{{ route('contact.us') }}" target="_blank" class="hover:text-indigo-600 hover:underline font-medium">Contact Us</a>
                     <span class="text-slate-300">&bull;</span>
                     <a href="{{ route('policy.privacy') }}" target="_blank" class="hover:text-indigo-600 hover:underline font-medium">Privacy Policy</a>

@@ -394,6 +394,7 @@ Route::get('/invoice-pdf/{invoice}', [InvoiceAndPaymentController::class, 'publi
 Route::view('/refund-policy', 'policies.refund')->name('policy.refund');
 Route::view('/privacy-policy', 'policies.privacy')->name('policy.privacy');
 Route::view('/terms-and-conditions', 'policies.terms')->name('policy.terms');
+Route::view('/about-us', 'policies.about')->name('about.us');
 Route::get('/contact-us', [BusinessProfileController::class, 'contactUsPage'])->name('contact.us');
 Route::post('/contact-us', [BusinessProfileController::class, 'submitContactUs'])->name('contact.us.submit');
 
