@@ -1607,6 +1607,25 @@
                 <textarea name="refund_content" rows="8" required class="w-full border border-slate-300 rounded-xl p-3 font-mono text-xs focus:outline-none focus:border-indigo-600">{{ $legalPolicies['refund'] ?? '' }}</textarea>
             </div>
 
+            <div>
+                <div class="flex items-center justify-between mb-1.5">
+                    <label class="font-bold uppercase text-slate-700">4. About Us Content</label>
+                    <a href="{{ route('about.us') }}" target="_blank" class="text-[11px] text-indigo-600 hover:underline">URL: /about-us</a>
+                </div>
+                <textarea name="about_content" rows="5" class="w-full border border-slate-300 rounded-xl p-3 font-mono text-xs focus:outline-none focus:border-indigo-600">{{ $legalPolicies['about'] ?? '' }}</textarea>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="font-bold uppercase text-slate-700 block mb-1.5">About Us Email ID</label>
+                    <input type="text" name="about_email" value="{{ $legalPolicies['about_email'] ?? 'admin@miondique.in' }}" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-indigo-600">
+                </div>
+                <div>
+                    <label class="font-bold uppercase text-slate-700 block mb-1.5">About Us Mobile Number</label>
+                    <input type="text" name="about_phone" value="{{ $legalPolicies['about_phone'] ?? '9425178303' }}" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-indigo-600">
+                </div>
+            </div>
+
             <div class="flex justify-end pt-2 border-t border-slate-100">
                 <button type="submit" class="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl shadow text-xs">
                     <i class="fa-solid fa-floppy-disk mr-1.5"></i> Save All Legal &amp; Policy Pages

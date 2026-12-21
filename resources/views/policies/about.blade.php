@@ -6,6 +6,13 @@
     <title>About Us — TaxKrit GST ERP</title>
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
+@php
+    $policies = \App\Http\Controllers\SuperAdmin\SuperAdminLicenseController::getLegalPolicies();
+    $aboutBody = $policies['about'] ?? '';
+    $isHtml = $aboutBody !== strip_tags($aboutBody);
+    $aboutEmail = $policies['about_email'] ?? 'admin@miondique.in';
+    $aboutPhone = $policies['about_phone'] ?? '9425178303';
+@endphp
 <body class="bg-slate-50 text-slate-800 antialiased">
     <div class="max-w-4xl mx-auto px-4 py-10">
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-8 space-y-6">
@@ -19,16 +26,11 @@
             </div>
 
             <div class="space-y-4 text-sm leading-relaxed text-slate-700">
-                <p>
-                    <strong class="text-slate-900">Mondique Solutions (OPC) Private Limited</strong> is the company behind
-                    <strong class="text-indigo-700">TaxKrit GST ERP</strong> — an all-in-one GST billing, invoicing,
-                    multi-currency accounting, inventory, service &amp; AMC management, and online payment platform built for
-                    modern Indian businesses.
-                </p>
-                <p>
-                    Our mission is to simplify GST compliance, multi-branch operations, automated WhatsApp &amp; email
-                    invoicing, and digital collections across Web, Android, and Windows Desktop.
-                </p>
+                @if($isHtml)
+                    {!! $aboutBody !!}
+                @else
+                    {!! nl2br(e($aboutBody)) !!}
+                @endif
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
@@ -38,11 +40,11 @@
                 </div>
                 <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
                     <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Email ID</div>
-                    <a href="mailto:admin@miondique.in" class="text-sm font-bold text-indigo-600 hover:underline mt-1 block">admin@miondique.in</a>
+                    <a href="mailto:{{ $aboutEmail }}" class="text-sm font-bold text-indigo-600 hover:underline mt-1 block">{{ $aboutEmail }}</a>
                 </div>
                 <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
                     <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Mobile Number</div>
-                    <a href="tel:+919425178303" class="text-sm font-bold text-indigo-600 hover:underline mt-1 block">9425178303</a>
+                    <a href="tel:+91{{ preg_replace('/\D+/', '', $aboutPhone) }}" class="text-sm font-bold text-indigo-600 hover:underline mt-1 block">{{ $aboutPhone }}</a>
                 </div>
             </div>
 
