@@ -556,7 +556,11 @@
                                 {{ $inv->currency_symbol }}{{ number_format($inv->balance_due, 2) }}
                             </td>
                             <td class="px-4 py-3 text-center">
-                                @if($inv->payment_status === 'paid')
+                                @if($inv->document_status === 'cancelled')
+                                    <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-700">
+                                        CANCELLED
+                                    </span>
+                                @elseif($inv->payment_status === 'paid')
                                     <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
                                         PAID
                                     </span>
@@ -567,12 +571,6 @@
                                 @else
                                     <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">
                                         PENDING{{ $inv->payment_status === 'partial' ? ' (PARTIAL)' : '' }}
-                                @if($inv->document_status === 'cancelled')
-                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700">CANCELLED</span>
-                                @else
-                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold
-                                        {{ $inv->payment_status === 'paid' ? 'bg-emerald-100 text-emerald-700' : ($inv->payment_status === 'partial' ? 'bg-amber-100 text-amber-700' : 'bg-slate-100 text-slate-600') }}">
-                                        {{ strtoupper($inv->payment_status === 'unpaid' ? 'pending' : $inv->payment_status) }}
                                     </span>
                                 @endif
                             </td>
