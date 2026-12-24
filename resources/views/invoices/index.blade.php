@@ -567,11 +567,17 @@
                                 @else
                                     <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">
                                         PENDING{{ $inv->payment_status === 'partial' ? ' (PARTIAL)' : '' }}
+                                @if($inv->document_status === 'cancelled')
+                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700">CANCELLED</span>
+                                @else
+                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold
+                                        {{ $inv->payment_status === 'paid' ? 'bg-emerald-100 text-emerald-700' : ($inv->payment_status === 'partial' ? 'bg-amber-100 text-amber-700' : 'bg-slate-100 text-slate-600') }}">
+                                        {{ strtoupper($inv->payment_status === 'unpaid' ? 'pending' : $inv->payment_status) }}
                                     </span>
                                 @endif
                             </td>
                             <td class="px-4 py-3 text-right space-x-1 whitespace-nowrap">
-                                @if($inv->payment_status !== 'paid' && $inv->payment_status !== 'not_applicable' && (float) $inv->balance_due > 0)
+                                @if($inv->document_status !== 'cancelled' && $inv->payment_status !== 'paid' && $inv->payment_status !== 'not_applicable' && (float) $inv->balance_due > 0)
                                 <button type="button"
                                         @click="openReceivePaymentModal({
                                             id: {{ $inv->id }},
@@ -596,6 +602,14 @@
                                 <a href="{{ route('invoices.edit', $inv->id) }}" class="px-2.5 py-1 bg-amber-50 text-amber-700 rounded-lg text-xs font-semibold hover:bg-amber-100 inline-flex items-center gap-1" title="Edit Document">
                                     <i class="fa-solid fa-pen-to-square"></i> <span>Edit</span>
                                 </a>
+                                @if($inv->document_status !== 'cancelled')
+                                <form action="{{ route('invoices.cancel', $inv->id) }}" method="POST" class="inline" onsubmit="return confirm('Cancel {{ $inv->document_type_label }} #{{ $inv->document_number }}?')">
+                                    @csrf
+                                    <button type="submit" class="px-2.5 py-1 bg-orange-50 text-orange-700 rounded-lg text-xs font-semibold hover:bg-orange-100 inline-flex items-center gap-1" title="Cancel Document">
+                                        <i class="fa-solid fa-ban"></i> <span>Cancel</span>
+                                    </button>
+                                </form>
+                                @endif
                                 <form action="{{ route('invoices.destroy', $inv->id) }}" method="POST" class="inline" onsubmit="return confirm('Are you sure you want to delete {{ $inv->document_type_label }} #{{ $inv->document_number }}?\n\nWarning: Inventory stock and ledger entries will be completely reversed.')">
                                     @csrf
                                     @method('DELETE')

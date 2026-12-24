@@ -163,6 +163,7 @@ Route::prefix('v1')->group(function () {
         Route::get('/invoices/{invoice}', [InvoiceAndPaymentController::class, 'show']);
         Route::put('/invoices/{invoice}', [InvoiceAndPaymentController::class, 'update']);
         Route::delete('/invoices/{invoice}', [InvoiceAndPaymentController::class, 'destroy']);
+        Route::post('/invoices/{invoice}/cancel', [InvoiceAndPaymentController::class, 'cancel']);
         Route::post('/invoices/{invoice}/convert', [InvoiceAndPaymentController::class, 'convertDocument']);
         Route::get('/invoices/{invoice}/pdf', [InvoiceAndPaymentController::class, 'downloadPdf']);
         Route::post('/invoices/{invoice}/send', [InvoiceAndPaymentController::class, 'sendToCustomer']);

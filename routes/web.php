@@ -287,6 +287,7 @@ Route::middleware(['auth', EnsureActiveSoftwareLicense::class])->group(function 
     Route::get('/invoices/{invoice}/edit', [InvoiceAndPaymentController::class, 'edit'])->name('invoices.edit');
     Route::put('/invoices/{invoice}', [InvoiceAndPaymentController::class, 'update'])->name('invoices.update');
     Route::delete('/invoices/{invoice}', [InvoiceAndPaymentController::class, 'destroy'])->name('invoices.destroy');
+    Route::post('/invoices/{invoice}/cancel', [InvoiceAndPaymentController::class, 'cancel'])->name('invoices.cancel');
     Route::post('/invoices/{invoice}/switch-bank', [BusinessBankAccountController::class, 'switchInvoiceBank'])->name('invoices.switch-bank');
     Route::post('/invoices/{invoice}/convert', [InvoiceAndPaymentController::class, 'convertDocument'])->name('invoices.convert');
     Route::get('/invoices/{invoice}/pdf', [InvoiceAndPaymentController::class, 'downloadPdf'])->name('invoices.pdf');

@@ -749,6 +749,12 @@ onPressed: () => _handleDirectPdfAction(context, inv),
                                                   icon: const Icon(Icons.payment, size: 16),
                                                   label: const Text('Pay / Receipt', style: TextStyle(fontSize: 12)),
                                                 ),
+                                              if ((inv['document_status'] ?? '').toString().toLowerCase() != 'cancelled')
+                                                IconButton(
+                                                  icon: const Icon(Icons.cancel_outlined, color: Color(0xFFD97706), size: 20),
+                                                  tooltip: 'Cancel Invoice',
+                                                  onPressed: () => _confirmCancelInvoice(inv),
+                                                ),
                                               IconButton(
                                                 icon: const Icon(Icons.delete_outline_rounded, color: Color(0xFFDC2626), size: 20),
                                                 tooltip: 'Delete Invoice',
@@ -769,6 +775,40 @@ onPressed: () => _handleDirectPdfAction(context, inv),
         ],
       ),
     );
+  }
+
+  Future<void> _confirmCancelInvoice(Map<String, dynamic> inv) async {
+    final invId = inv['id'];
+    if (invId == null) return;
+    final docNum = inv['document_number'] ?? '#$invId';
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text('Cancel $docNum?'),
+        content: const Text('This will mark the invoice as CANCELLED and set its balance due to 0.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Keep Active')),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: const Color(0xFFD97706)),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Cancel Invoice'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    final res = await ErpMobileApiService.cancelInvoice(invId);
+    if (!mounted) return;
+    if (res['status'] == 'success') {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(res['message']?.toString() ?? 'Document cancelled successfully.')),
+      );
+      _loadInvoices();
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(res['message']?.toString() ?? 'Failed to cancel document.'), backgroundColor: Colors.red),
+      );
+    }
   }
 
   Future<void> _confirmDeleteInvoice(Map<String, dynamic> inv) async {

@@ -625,6 +625,18 @@ class ErpMobileApiService {
     }
   }
 
+  static Future<Map<String, dynamic>> cancelInvoice(int id) async {
+    try {
+      final res = await http.post(
+        Uri.parse('$baseUrl/invoices/$id/cancel'),
+        headers: headers,
+      ).timeout(const Duration(seconds: 15));
+      return _safeJson(res);
+    } catch (e) {
+      return {'status': 'error', 'message': '$e'};
+    }
+  }
+
   static Future<Map<String, dynamic>> getGstReports(String startDate, String endDate) async {
     try {
       final res = await http.get(

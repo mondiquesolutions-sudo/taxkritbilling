@@ -690,6 +690,29 @@ class InvoiceAndPaymentController extends Controller
             : redirect()->route('invoices.index', ['type' => $docType])->with('success', "{$docLabel} #{$docNumber} deleted successfully. Stock and ledger balances have been reverted.");
     }
 
+    public function cancel(Request $request, Invoice $invoice)
+    {
+        $user = $request->user();
+        $business = $user?->getOrResolveBusiness() ?? $user?->business;
+        abort_if(!$business || (int) $invoice->business_id !== (int) $business->id, 403);
+
+        $docType = $invoice->document_type;
+        $docLabel = $invoice->document_type_label;
+        $docNumber = $invoice->document_number;
+
+        if ($invoice->document_status !== 'cancelled') {
+            $invoice->update([
+                'document_status' => 'cancelled',
+                'payment_status'  => 'cancelled',
+                'balance_due'     => 0,
+            ]);
+        }
+
+        return $request->expectsJson()
+            ? response()->json(['status' => 'success', 'message' => "{$docLabel} #{$docNumber} cancelled successfully.", 'invoice' => $invoice->fresh()])
+            : redirect()->route('invoices.index', ['type' => $docType])->with('success', "{$docLabel} #{$docNumber} has been cancelled.");
+    }
+
     // =========================================================================
     // PAYMENTS
     // =========================================================================
