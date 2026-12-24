@@ -608,13 +608,6 @@
                                     </button>
                                 </form>
                                 @endif
-                                <form action="{{ route('invoices.destroy', $inv->id) }}" method="POST" class="inline" onsubmit="return confirm('Are you sure you want to delete {{ $inv->document_type_label }} #{{ $inv->document_number }}?\n\nWarning: Inventory stock and ledger entries will be completely reversed.')">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="px-2.5 py-1 bg-rose-50 text-rose-700 rounded-lg text-xs font-semibold hover:bg-rose-100 inline-flex items-center gap-1" title="Delete Document">
-                                        <i class="fa-solid fa-trash-can"></i> <span>Delete</span>
-                                    </button>
-                                </form>
                                 @if($inv->document_type === 'proforma_invoice' && $inv->document_status !== 'converted')
                                     <form action="{{ route('invoices.convert', $inv->id) }}" method="POST" class="inline">
                                         @csrf
