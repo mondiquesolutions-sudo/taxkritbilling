@@ -287,6 +287,7 @@ class GstLookupApiService
                     }
 
                     return [
+                        'success'             => true,
                         'legal_name'          => $legalName,
                         'trade_name'          => $inner['trade_name'] ?? ($inner['tradeNam'] ?? $legalName),
                         'registration_status' => $inner['status'] ?? ($inner['sts'] ?? 'Active'),
@@ -398,7 +399,7 @@ class GstLookupApiService
     public function testGstinApiIn(?string $apiKey = null): array
     {
         $res = $this->callGstinApiIn('27AAACM3025E1ZZ', $apiKey);
-        if (!empty($res['success'])) {
+        if (!empty($res['legal_name']) || !empty($res['success'])) {
             return [
                 'success' => true,
                 'message' => 'GSTINAPI.in connected successfully! Sample lookup: ' . ($res['trade_name'] ?? $res['legal_name'] ?? 'OK'),
