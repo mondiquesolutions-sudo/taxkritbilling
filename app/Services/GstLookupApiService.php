@@ -244,6 +244,7 @@ class GstLookupApiService
         $apiKey = $overrideApiKey ?: ($config?->gstinapi_key ?: env('GSTIN_API_KEY', env('GSTINAPI_KEY', '')));
 
         $endpoints = [
+            "https://www.gstinapi.in/v1/gstin/{$gstin}",
             "https://api.gstinapi.in/v1/gstin/{$gstin}",
             "https://www.gstinapi.in/api/v1/search?gstin={$gstin}",
             "https://sheet.gstinapi.in/check?gstin={$gstin}&key={$apiKey}",
