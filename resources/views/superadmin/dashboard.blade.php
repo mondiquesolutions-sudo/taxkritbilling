@@ -1402,12 +1402,17 @@
                         <div class="flex items-center justify-between mb-2">
                             <div class="flex items-center gap-2">
                                 <i class="fa-solid fa-building-circle-check text-indigo-600"></i>
-                                <h4 class="text-xs font-bold text-slate-900 uppercase">GSTINAPI.in (Alternate)</h4>
+                                <h4 class="text-xs font-bold text-slate-900 uppercase">GSTINAPI.in (Default)</h4>
                             </div>
-                            <label class="inline-flex items-center gap-1.5 text-[11px] font-bold text-indigo-800 cursor-pointer">
-                                <input type="checkbox" name="gstinapi_enabled" value="1" @checked($mailConfig->gstinapi_enabled ?? false) class="rounded">
-                                <span>Enable</span>
-                            </label>
+                            <div class="flex items-center gap-2">
+                                <button type="button" onclick="testGstConnection('gstinapi')" class="px-2.5 py-1 text-[11px] font-bold rounded-lg bg-white border border-indigo-300 text-indigo-700 hover:bg-indigo-100 shadow-sm flex items-center gap-1">
+                                    <i class="fa-solid fa-vial"></i> Test API
+                                </button>
+                                <label class="inline-flex items-center gap-1.5 text-[11px] font-bold text-indigo-800 cursor-pointer">
+                                    <input type="checkbox" name="gstinapi_enabled" value="1" @checked($mailConfig->gstinapi_enabled ?? true) class="rounded">
+                                    <span>Enable</span>
+                                </label>
+                            </div>
                         </div>
                         <div>
                             <input type="text" name="gstinapi_key" value="{{ $mailConfig->gstinapi_key ?? '' }}" placeholder="Enter gstinapi.in API Key" class="w-full border rounded-xl px-3 py-1.5 text-xs font-mono">
@@ -1659,6 +1664,9 @@ function testGstConnection(provider) {
     } else if (provider === 'gstzen') {
         const apiKeyInput = document.getElementById('gstzen_api_key_input');
         keyVal = apiKeyInput ? apiKeyInput.value.trim() : '';
+    } else if (provider === 'gstinapi') {
+        const gKey = document.querySelector('input[name="gstinapi_key"]');
+        keyVal = gKey ? gKey.value.trim() : '';
     }
 
     if (statusBox) {

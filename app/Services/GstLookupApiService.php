@@ -232,7 +232,7 @@ class GstLookupApiService
     /**
      * Query https://www.gstinapi.in/ API endpoint
      */
-    protected function callGstinApiIn(string $gstin): ?array
+    protected function callGstinApiIn(string $gstin, ?string $overrideApiKey = null): ?array
     {
         $config = null;
         try {
@@ -241,7 +241,7 @@ class GstLookupApiService
             }
         } catch (\Throwable $e) {}
 
-        $apiKey = $config?->gstinapi_key ?: env('GSTIN_API_KEY', env('GSTINAPI_KEY', ''));
+        $apiKey = $overrideApiKey ?: ($config?->gstinapi_key ?: env('GSTIN_API_KEY', env('GSTINAPI_KEY', '')));
 
         $endpoints = [
             "https://api.gstinapi.in/v1/gstin/{$gstin}",
@@ -390,8 +390,24 @@ class GstLookupApiService
             'gstzen'    => app(GstZenApiService::class)->testConnection($apiKey),
             'mastergst' => app(MasterGstApiService::class)->testConnection(),
             'sandbox'   => app(SandboxGstApiService::class)->testConnection($apiKey, $apiSecret),
+            'gstinapi'  => $this->testGstinApiIn($apiKey),
             default     => ['success' => false, 'message' => 'Unknown provider: ' . $provider],
         };
+    }
+
+    public function testGstinApiIn(?string $apiKey = null): array
+    {
+        $res = $this->callGstinApiIn('27AAACM3025E1ZZ', $apiKey);
+        if (!empty($res['success'])) {
+            return [
+                'success' => true,
+                'message' => 'GSTINAPI.in connected successfully! Sample lookup: ' . ($res['trade_name'] ?? $res['legal_name'] ?? 'OK'),
+            ];
+        }
+        return [
+            'success' => false,
+            'message' => 'GSTINAPI.in test failed. Please verify your API Key or endpoint connectivity.',
+        ];
     }
 
     /**
