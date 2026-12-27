@@ -1475,7 +1475,7 @@ class SuperAdminLicenseController extends Controller
                     $table->string('fast2sms_api_key', 255)->nullable();
                     $table->boolean('fast2sms_enabled')->default(true);
                     $table->string('gstinapi_key', 255)->nullable();
-                    $table->boolean('gstinapi_enabled')->default(false);
+                    $table->boolean('gstinapi_enabled')->default(true);
                     $table->string('sandbox_api_key', 255)->nullable();
                     $table->string('sandbox_api_secret', 255)->nullable();
                     $table->boolean('sandbox_enabled')->default(true);
@@ -1512,10 +1512,10 @@ class SuperAdminLicenseController extends Controller
                         $table->string('gstinapi_key', 255)->nullable();
                     }
                     if (!\Illuminate\Support\Facades\Schema::hasColumn('communication_configs', 'gstinapi_enabled')) {
-                        $table->boolean('gstinapi_enabled')->default(false);
+                        $table->boolean('gstinapi_enabled')->default(true);
                     }
                     if (!\Illuminate\Support\Facades\Schema::hasColumn('communication_configs', 'gst_primary_provider')) {
-                        $table->string('gst_primary_provider', 50)->default('gstzen');
+                        $table->string('gst_primary_provider', 50)->default('gstinapi');
                     }
                     if (!\Illuminate\Support\Facades\Schema::hasColumn('communication_configs', 'gstzen_api_key')) {
                         $table->string('gstzen_api_key', 255)->nullable();

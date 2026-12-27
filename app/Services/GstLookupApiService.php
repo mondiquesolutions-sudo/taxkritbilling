@@ -139,17 +139,17 @@ class GstLookupApiService
             // DB not ready
         }
 
-        $primarySetting = $config?->gst_primary_provider ?: env('GST_PRIMARY_PROVIDER', 'sandbox');
+        $primarySetting = $config?->gst_primary_provider ?: env('GST_PRIMARY_PROVIDER', 'gstinapi');
         $effectiveProvider = strtolower(trim($preferredProvider ?: $primarySetting));
 
         $attemptChain = [];
 
         // Build list of providers to query based on preferred / alternating order
         $providersOrder = match ($effectiveProvider) {
-            'gstzen'    => ['gstzen', 'sandbox', 'mastergst', 'gstinapi'],
-            'mastergst' => ['mastergst', 'sandbox', 'gstzen', 'gstinapi'],
-            'gstinapi'  => ['gstinapi', 'sandbox', 'gstzen', 'mastergst'],
-            default     => ['sandbox', 'gstzen', 'mastergst', 'gstinapi'], // Default: Sandbox.co.in direct API first!
+            'gstzen'    => ['gstzen', 'gstinapi', 'sandbox', 'mastergst'],
+            'mastergst' => ['mastergst', 'gstinapi', 'sandbox', 'gstzen'],
+            'sandbox'   => ['sandbox', 'gstinapi', 'gstzen', 'mastergst'],
+            default     => ['gstinapi', 'sandbox', 'gstzen', 'mastergst'], // Default: GSTINAPI.in first!
         };
 
         // Query each provider in sequence with graceful fallback
